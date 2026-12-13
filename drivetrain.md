@@ -1,6 +1,6 @@
 # Drives and suspension
 
-Start with the ordinary motor defaults. If the creature bogs down on a climb, look at the joint's speed, power and temperature together. Slow motion near the torque limit can benefit from a reduction gear. When many drives reach peak power together, staggering their strokes can help. A spring can return some of the work done during landing without drawing from the battery.
+Start with the ordinary motor defaults. If the machine bogs down on a climb, look at the joint's speed, power and temperature together. Slow motion near the torque limit can benefit from a reduction gear. When many drives reach peak power together, staggering their strokes can help. A spring can return some of the work done during landing without drawing from the battery.
 
 ## Configure a joint
 
@@ -20,7 +20,7 @@ The `drive` and `spring` objects are optional. Supply both spring fields. A driv
 
 Fabrication charges apply even if a motor never fires. A spring costs 0.75 units. A motor costs `2 + 1.5 × |log₂(ratio)| + 4.5 × (efficiency − 0.55) + 0.8 × cooling + 2.5 × regen + 1.5 × (reinforcement − 1)`. These components are accounted for in the fabrication budget. Physics masses are the masses you assign to the parts.
 
-The optional creature-level `battery` sets `capacity` in joules and `power` in watts. The defaults are the ruleset limits of 24,000 J and 520 W. Each value may be reduced to 10% of its limit. The cost is 12 units times the capacity fraction plus eight units times the power fraction. Capacity determines endurance, while the power limit affects even a fully charged battery.
+The optional top-level `battery` field sets `capacity` in joules and `power` in watts. The defaults are the ruleset limits of 24,000 J and 520 W. Each value may be reduced to 10% of its limit. The cost is 12 units times the capacity fraction plus eight units times the power fraction. Capacity determines endurance, while the power limit affects even a fully charged battery.
 
 ## Control and observe
 

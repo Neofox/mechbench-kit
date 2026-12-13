@@ -1,6 +1,6 @@
 ## Fabrication budget
 
-The budget is `rules.maxEngineering` units in `challenge.json`, in addition to the mass, size and count limits in [construction](construction.md). Use `validate` to see the exact breakdown. In TypeScript call `engineering(creature, rules)` after validation. Component costs, sensor costs, supply and drive totals are rounded to three decimal places as defined in the engine.
+The budget is `rules.maxEngineering` units in `challenge.json`, in addition to the mass, size and count limits in [construction](construction.md). Use `validate` to see the exact breakdown. In TypeScript call `engineering(submission.creature, rules)` after validation. Component costs, sensor costs, supply and drive totals are rounded to three decimal places as defined in the engine.
 
 | Category | Cost |
 | --- | --- |
@@ -15,7 +15,7 @@ The budget is `rules.maxEngineering` units in `challenge.json`, in addition to t
 | Probes | `(0.75 + 0.06 × range) / (1 + 0.1 × latency + 0.2 × (interval − 1) + 3 × resolution)` per channel |
 | Supply | `12 × capacity / rules.energy + 8 × power / rules.maxBatteryPower` |
 
-A full battery provides 24,000 J and shares 520 W across all motors. A smaller pack frees fabrication units for more linkage, instrument coverage or more efficient motors. Set `creature.battery` to e.g. `{"capacity":18000,"power":390}`. Each value must be 10–100% of its ruleset maximum. Both default to the maximum. Battery mass is included in the declared assembly mass by convention. The runner charges fabrication cost and does not add a hidden rigid body.
+A full battery provides 24,000 J and shares 520 W across all motors. A smaller pack frees fabrication units for more linkage, instrument coverage or more efficient motors. For example, set the top-level `battery` field to `{"capacity":18000,"power":390}`. Each value must be 10–100% of its ruleset maximum. Both default to the maximum. Battery mass is included in the declared assembly mass by convention. The runner charges fabrication cost and does not add a hidden rigid body.
 
 ## Field hardware
 
@@ -52,7 +52,7 @@ With any variable transmission fitted, `obs.gearbox[id]` and `frame.mechanics.ge
 
 ### Flotation and flexible structures
 
-Give a box extra sealed volume in liters with `"flotation":18`. The minimum is 0.1 L. The maximum is half its geometric volume or 30 L, whichever is smaller. A part with dimensions x, y, z in meters also displaces `min(0.25 × mass, 250 × x × y × z)` liters by default. Water applies drag and an upward force of `9.81 × total liters × submerged fraction` N per part. The submerged fraction uses the vertical span of the rotated shape. Read `obs.weather.waterLevel` relative to the creature center and `waterDepth` on terrain scan samples where available. A sealed hull alone cannot propel a floating creature.
+Give a box extra sealed volume in liters with `"flotation":18`. The minimum is 0.1 L. The maximum is half its geometric volume or 30 L, whichever is smaller. A part with dimensions x, y, z in meters also displaces `min(0.25 × mass, 250 × x × y × z)` liters by default. Water applies drag and an upward force of `9.81 × total liters × submerged fraction` N per part. The submerged fraction uses the vertical span of the rotated shape. Read `obs.weather.waterLevel` relative to the machine’s center and `waterDepth` on terrain scan samples where available. A sealed hull alone cannot propel a floating machine.
 
 Build a flexible beam by joining short sections with limited spring hinges. Each section has its own mass, collision shape and fatigue limits at its mounts.
 
@@ -118,7 +118,7 @@ A motorized hinge can fold a skid, and a powered prismatic joint can telescope a
 
 ### Tendons
 
-A tendon routes tension between two distinct parts. Add tendons to `creature.tendons`.
+A tendon routes tension between two distinct parts. Add tendons to the `tendons` array.
 
 The two attachment points use the assembly frame and must lie inside or within 2 cm of their respective parts. They must start at least 1 cm apart. Rest length equals their initial separation plus `slack` (0–5 m), so preloading is impossible. Stiffness is 1–2500 N/m and damping 0–150 N·s/m. The cable pulls along its current straight line when extended. It goes slack on compression. A motor can tension it by moving an attachment. Cables have no independent mass, contacts or wrapping and cannot connect an otherwise disconnected assembly. The viewer colors extended cables amber.
 
@@ -132,7 +132,7 @@ The clutch engages fully by default. Send `{front:{clutch:0}}` to disengage and 
 
 ## Body-mounted rangefinders
 
-Declare up to `rules.maxProbes` optional probes on the creature. Each uses a unique identifier, an existing part, a local unit direction and a range between 0.1 and 18 m.
+Declare up to `rules.maxProbes` optional probes on the machine. Each uses a unique identifier, an existing part, a local unit direction and a range between 0.1 and 18 m.
 
 The ray starts at the center of that part and rotates with it. Moving a joint can aim a sensor. The nearest course face within range returns `{distance,normal,velocity,friction}` under `obs.probes[id]`. Distance is in meters, the outward normal and surface velocity are in world axes. No hit yields `null`. A start inside a surface yields zero distance and a zero normal. Probes ignore the assembly. A mounted sensor looks along a straight ray, while the [terrain scan](trials.md#steering-on-bends) follows the road. A probe can see a wall across a bend even when the lane ahead stays open. Combine the hit normal, motion and local road heading to distinguish a stationary barrier from a closing shutter. No global course map is provided.
 

@@ -1,5 +1,8 @@
 {
-  "name": "creature-kit",
+  "name": "mechbench-kit",
+  "mechbench": {
+    "design": "machine.json"
+  },
   "version": "1.0.0",
   "private": true,
   "type": "module",

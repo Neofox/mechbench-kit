@@ -19,7 +19,7 @@ Boxes can carry one contact pad and optional sealed volume. For example, `"flota
 
 A cam's profile supplies 2–12 normalized XY points. The runner adds their negatives to complete the outline. The result must be counterclockwise and strictly convex. See [cam geometry and probes](engineering.md) for the edge, thickness and range constraints.
 
-A creature needs a nonblank `name` up to 48 characters, `strategy` text up to 2,000 characters, a `color` and the two arrays `parts` and `joints`. Use `#rrggbb` colors. IDs must be unique within each list. Pad, joint and transmission IDs also share a single namespace. Start with an ASCII letter, followed by up to 39 letters, digits, dashes or underscores. Object prototype keys are reserved. Extra fields are rejected.
+A machine needs a nonblank `name` up to 48 characters, `strategy` text up to 2,000 characters, a `color` and the two arrays `parts` and `joints`. Use `#rrggbb` colors. IDs must be unique within each list. Pad, joint and transmission IDs also share a single namespace. Start with an ASCII letter, followed by up to 39 letters, digits, dashes or underscores. Object prototype keys are reserved. Extra fields are rejected.
 
 ## Connections and motion
 

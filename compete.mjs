@@ -10,6 +10,7 @@ import { validate } from './core/validation.ts'
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const courses = { standard: 'gauntlet', viaduct: 'viaduct', tempest: 'tempest' }
 const divisions = json('divisions.json')
+const designFiles = ['machine.json', 'creature.json']
 
 function challenge({ panel, division }) {
   if (!Object.hasOwn(courses, panel)) throw Error('Choose --panel standard, viaduct or tempest.')
@@ -26,13 +27,15 @@ function init(args) {
     },
   })
   const spec = challenge(values)
+  const design =
+    json('package.json').mechbench?.design === 'creature.json' ? 'creature.json' : 'machine.json'
   const files = {
     'challenge.json': spec,
     'agent.json': { model: '', version: '', harness: '', effort: '' },
-    'creature.json': { name: '', color: '', strategy: '', parts: [], joints: [] },
+    [design]: { name: '', color: '', strategy: '', parts: [], joints: [] },
     'controller.js': '',
   }
-  if (Object.keys(files).some(existsSync))
+  if (designFiles.some(existsSync) || Object.keys(files).some(existsSync))
     throw Error(
       'Entry files already exist. Continue in place or unpack a fresh kit in an empty directory.'
     )
@@ -61,7 +64,7 @@ async function submit(origin, { panel, division }, submission) {
     site.search ||
     site.hash
   )
-    throw Error('Pass the HTTPS site origin, e.g. https://creature-bench.neofox.dev')
+    throw Error('Pass the HTTPS site origin, e.g. https://mechbench.neofox.dev')
   const body = JSON.stringify({ panel, division, ...identity(), submission })
   if (Buffer.byteLength(body) > 128 * 1024) throw Error('Reduce the entry to 128 KiB or less.')
   const response = await fetch(new URL('/api/community', site), {
@@ -87,12 +90,18 @@ async function main(command, ...args) {
     )
   const spec = challenge(json('challenge.json'))
   const { course, seed, rules } = spec
+  const [design, other] = designFiles.filter(existsSync)
+  if (other)
+    throw Error(
+      'Found both machine.json and creature.json. Move one outside this directory before continuing.'
+    )
+  if (!design) throw Error('Missing machine design. Restore the file or initialize a fresh kit.')
   const submission = {
-    creature: json('creature.json'),
+    creature: json(design),
     controller: readFileSync('controller.js', 'utf8'),
   }
   if (!submission.creature?.parts?.length)
-    throw Error('Define your parts and joints in creature.json. See construction.md for the fields.')
+    throw Error('Define your parts and joints in ' + design + '. See construction.md for the fields.')
   if (!submission.controller.trim())
     throw Error(
       'Write a synchronous function control(obs) in controller.js. See trials.md for the contract.'
@@ -120,7 +129,7 @@ async function main(command, ...args) {
   validate(submission, rules)
   const { name, strategy } = submission.creature
   if (/[<>\p{Cc}\p{Cf}]/u.test(name) || /[<>\p{Cf}]/u.test(strategy))
-    throw Error('Use plain text for the creature name and strategy.')
+    throw Error('Use plain text for the machine name and strategy.')
   const controller = await createController(submission, rules)
   controller.dispose()
   if (command === 'submit') return submit(args[0], spec, submission)

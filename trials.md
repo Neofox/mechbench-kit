@@ -24,13 +24,13 @@ Each observation is a fresh JSON value. The API uses SI units and +Y up. Every s
 
 ### Steering on bends
 
-The runner projects the center of mass onto the road centerline. Heading is zero along +X and increases toward +Z. A positive offset lies to the right of the centerline when looking forward. Both refer to the road even if the creature spins or backs up.
+The runner projects the center of mass onto the road centerline. Heading is zero along +X and increases toward +Z. A positive offset lies to the right of the centerline when looking forward. Both refer to the road even if the machine spins or backs up.
 
 Each row of the scan lies across the road at a distance of `[0, 1, 2, 3, 4, 6, 8, 10]` m ahead along the centerline. Its nine columns sample offsets `[-4, -3, -2, -1, 0, 1, 2, 3, 4]` m relative to the current lateral offset. For example, `obs.scan[5][4]` lies six meters ahead in the same lane. Its road heading is `obs.track.ahead[5]`. The sample captures the highest course surface on the current deck, including the tops of walls and moving obstacles. A tunnel roof is reported separately through the floor’s clearance. The guest receives no seed, sector label or global map.
 
 A controller can resolve world velocity into forward and rightward components and estimate the next turn.
 
-Forward speed here measures actual motion along the local tangent. A creature near the inside of a bend travels a shorter distance than the centerline between the same gates. To detect a sliding barrier across a bend, project its world velocity onto the rightward direction at its scan row using that row’s heading.
+Forward speed here measures actual motion along the local tangent. A machine near the inside of a bend travels a shorter distance than the centerline between the same gates. To detect a sliding barrier across a bend, project its world velocity onto the rightward direction at its scan row using that row’s heading.
 
 The optional [mounted probes](engineering.md) rotate with their part and report the nearest course face within range. They can look sideways or follow a moving limb. The runner supplies an empty probe object when none are installed.
 
