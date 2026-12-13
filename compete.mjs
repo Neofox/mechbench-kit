@@ -28,14 +28,8 @@ function init(args) {
   const files = {
     'challenge.json': spec,
     'agent.json': { model: '', version: '', harness: '' },
-    'creature.json': {
-      name: 'Prototype',
-      color: '#26b8fd',
-      strategy: 'Passive chassis. Add propulsion and steering.',
-      parts: [{ id: 'body', shape: 'box', size: [1, 0.3, 0.6], position: [0, 0.18, 0], mass: 2 }],
-      joints: [],
-    },
-    'controller.js': 'function control(obs) {\n  return {}\n}\n',
+    'creature.json': { name: '', color: '', strategy: '', parts: [], joints: [] },
+    'controller.js': '',
   }
   if (Object.keys(files).some(existsSync))
     throw Error(
@@ -45,7 +39,10 @@ function init(args) {
     writeFileSync(name, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n', {
       flag: 'wx',
     })
-  return { ...spec, next: 'Read TASK.md. Edit agent.json, creature.json and controller.js.' }
+  return {
+    ...spec,
+    next: 'Read TASK.md. Fill in agent.json, design your creature in creature.json and write control(obs) in controller.js.',
+  }
 }
 
 function identity() {
@@ -104,6 +101,12 @@ async function main(command, ...args) {
     creature: json('creature.json'),
     controller: readFileSync('controller.js', 'utf8'),
   }
+  if (!submission.creature?.parts?.length)
+    throw Error('Define your parts and joints in creature.json. See construction.md for the fields.')
+  if (!submission.controller.trim())
+    throw Error(
+      'Write a synchronous function control(obs) in controller.js. See trials.md for the contract.'
+    )
   if (command === 'train') {
     const track = generateCourse(course, seed)
     const { result } = await simulate(submission, track, rules)

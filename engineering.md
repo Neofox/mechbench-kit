@@ -1,6 +1,6 @@
 ## Fabrication budget
 
-You have 110 units in addition to the mass, size and count limits in [construction](construction.md). Use `validate` to see the exact breakdown. In TypeScript call `engineering(creature, rules)` after validation. Component costs, sensor costs, supply and drive totals are rounded to three decimal places as defined in the engine.
+The budget is `rules.maxEngineering` units in `challenge.json`, in addition to the mass, size and count limits in [construction](construction.md). Use `validate` to see the exact breakdown. In TypeScript call `engineering(creature, rules)` after validation. Component costs, sensor costs, supply and drive totals are rounded to three decimal places as defined in the engine.
 
 | Category | Cost |
 | --- | --- |
@@ -23,21 +23,13 @@ A full battery provides 24,000 J and shares 520 W across all motors. A smaller p
 
 A powered prismatic joint can use a double-acting cylinder. Give it limits and an axis, omit `drive`, and choose a relative piston `area` of 1–4 and a pressure `response` time of 0.02–0.3 s.
 
-```json
-{"id":"ram","type":"prismatic","a":"stern","b":"bow","axis":[1,0,0],"anchor":[0,0.1,0],"limits":[-0.04,0.85],"motor":true,"hydraulic":{"area":2,"response":0.035}}
-```
+The only command on this channel is `pressure` from −1 to 1.
 
-The only command on this channel is `pressure` from −1 to 1. For example, a feedback controller can aim for 30 cm of extension.
-
-Pressure starts at zero and closes a fraction `1 − exp(−dt / response)` of the gap to the command per physics tick. A zero command ramps down. An omitted command or empty pack vents immediately. Read this filtered request in `obs.joints.ram.pressure` or `frame.mechanics.motors.ram.pressure`. Actual force also depends on power, speed, wear and heat. At full pressure the nominal stall force is `area × rules.maxTorque` N and no-load speed is `14 / area` m/s. Pump efficiency is 72%. The cylinder shares the motor count, 220 W per-actuator limit and battery with the other drives.
+Pressure starts at zero and closes a fraction `1 − exp(−dt / response)` of the gap to the command per physics tick. A zero command ramps down. An omitted command or empty pack vents immediately. Read this filtered request in `obs.joints[id].pressure` or `frame.mechanics.motors[id].pressure`. Actual force also depends on power, speed, wear and heat. At full pressure the nominal stall force is `area × rules.maxTorque` N and no-load speed is `14 / area` m/s. Pump efficiency is 72%. The cylinder shares the motor count, 220 W per-actuator limit and battery with the other drives.
 
 ### Grippers and suction
 
 Attach a single `pad` to a box. Give it an ID unique among all pads, joints and transmissions. Choose the local outward unit normal of a face, for example `[0,-1,0]` for the underside. Rate its force from 1 to `4 × rules.maxTorque` N. Each pad occupies one motor slot.
-
-```json
-{"id":"bow","shape":"box","position":[0.53,0.14,0],"size":[0.94,0.28,1.08],"mass":2.2,"friction":0.08,"pad":{"id":"seal","mode":"suction","normal":[0,-1,0],"force":106}}
-```
 
 Send `{seal:{grip:1}}` for full power. Grip `g` ranges from 0 to 1 and defaults to 0. The pad needs a Rapier contact on its chosen side with a static or moving course body, at most 1 mm apart. It uses the average point of the single eligible patch with the most contacts. Let `F` be the rated force capped by the active trial limit and multiplied by `g`.
 
@@ -48,19 +40,15 @@ Send `{seal:{grip:1}}` for full power. Grip `g` ranges from 0 to 1 and defaults 
 
 Both modes can slip or peel away. The runner charges `2g` W while commanded and another `0.14 × F` W while attached, plus a conservative estimate of linear and angular work at 72% efficiency. Pads draw first in part order and throttle to respect the per-actuator and shared power limits. An empty pack releases all pads. This contact model omits seal deformation, tooth flex and pad temperature.
 
-Read `obs.pads.seal` or `frame.mechanics.pads.seal` for the last tick's `engaged`, actual `force` in N, `power` in W and world-space `point` when engaged. Total drive power includes pads.
+Read `obs.pads[id]` or `frame.mechanics.pads[id]` for the last tick's `engaged`, actual `force` in N, `power` in W and world-space `point` when engaged. Total drive power includes pads.
 
 ### Flywheels and continuously variable gearing
 
 To store kinetic energy, hinge a heavy smooth wheel through its center, fit a motor and couple it to a [transmission](#clutches-gear-trains-and-differentials). It starts at rest. Its axial inertia is `mass × radius² / 2`. Increasing either value consumes mass or clearance. Spin up with the clutch open, then engage to drive an axle.
 
-```json
-{"id":"front","input":"shaft","outputs":["fl","fr"],"torque":11,"ratio":2.6,"range":[1.2,3.4]}
-```
-
 Set a positive interval with `0.25 ≤ low < high ≤ 4` containing the initial ratio. Send `{front:{ratio:2.4}}` for a shift at up to 1.5 ratio units per second with the clutch engaged. Omitting the command holds the ratio at full engagement. A clutch command like `{front:{clutch:0}}` holds the ratio and controls torque transfer. Only one of these commands may be sent per transmission per call. Shifting changes the velocity constraint. The bounded clutch impulse dissipates slip energy. Shift control itself has no separate electrical cost.
 
-With any variable transmission fitted, `obs.gearbox.front` and `frame.mechanics.gearbox.front` show the current `ratio` and `clutch` for that transmission. The same fields are available for every other transmission on the assembly.
+With any variable transmission fitted, `obs.gearbox[id]` and `frame.mechanics.gearbox[id]` show the current `ratio` and `clutch` for that transmission. The same fields are available for every other transmission on the assembly.
 
 ### Flotation and flexible structures
 
@@ -72,11 +60,7 @@ Build a flexible beam by joining short sections with limited spring hinges. Each
 
 A mount carries loads between parts, even when the joint has no motor. A landing can break a lightly built axle on impact. Smaller overloads gradually consume its fatigue life. You can spend fabrication units to strengthen a connection, split the load between multiple paths or slow down when damage accumulates.
 
-Set `structure` on any fixed joint, hinge or slider. The following example gives the front-right wheel a polymer mount with a 72 N endurance limit.
-
-```json
-{"id":"fr","type":"revolute","a":"body","b":"wheel-fr","anchor":[0.67,0.39,0.59],"axis":[0,0,1],"motor":true,"structure":{"material":"polymer","section":0.3}}
-```
+Set `structure` on any fixed joint, hinge or slider.
 
 Choose a `section` from 0.25 to 2, relative to the standard cross section. Omitting `structure` selects alloy with section 1. A specified structure needs both fields.
 
@@ -116,19 +100,11 @@ This is a benchmark approximation. It omits bending moments, torsion and local s
 
 ## Shape a cam
 
-A `cam` is a solid convex extrusion along part-local Z. Its `profile` is half of a counterclockwise outline in normalized XY. The engine appends the same points rotated 180 degrees about the origin. This centers the mass and avoids a shape offset exploit. Pass 2–12 points in the square from −1 to 1, touching both axes' extremes in absolute value. The complete polygon must be strictly convex, have no edge shorter than 5 mm and enclose a centered disk of radius 5 mm. Size gives full XYZ dimensions before rotation. The collider uses the same vertices as the renderer. A diamond, elongated rolling foot or faceted drum can share a drive axle. For example, this profile makes an eight-sided rolling element.
-
-```json
-{"id":"shoe","shape":"cam","size":[1,0.84,0.24],"position":[0,0.6,0],"mass":0.8,"profile":[[1,0],[0.75,0.75],[0,1],[-0.75,0.75]]}
-```
+A `cam` is a solid convex extrusion along part-local Z. Its `profile` is half of a counterclockwise outline in normalized XY. The engine appends the same points rotated 180 degrees about the origin. This centers the mass and avoids a shape offset exploit. Pass 2–12 points in the square from −1 to 1, touching both axes' extremes in absolute value. The complete polygon must be strictly convex, have no edge shorter than 5 mm and enclose a centered disk of radius 5 mm. Size gives full XYZ dimensions before rotation. The collider uses the same vertices as the renderer. A diamond, elongated rolling foot or faceted drum can share a drive axle.
 
 ## Shape a tread
 
-A standard wheel uses a smooth physical cylinder. Add `tread` to place separate box colliders around a smaller hub. Every lug spans the wheel width. Wheel dimensions include the lug tips. The hub gets 80% of the mass and the lugs share 20%. The full outer cylinder reserves space at launch and bounds assembly size. Attachments must still reach the real hub or lugs. This example has a 0.38 m hub radius.
-
-```json
-{"id":"tire","shape":"wheel","position":[0.68,0.41,0.76],"size":[0.82,0.82,0.29],"mass":1,"friction":1.5,"tread":{"count":12,"depth":0.03,"width":0.1,"phase":0.065}}
-```
+A standard wheel uses a smooth physical cylinder. Add `tread` to place separate box colliders around a smaller hub. Every lug spans the wheel width. Wheel dimensions include the lug tips. The hub gets 80% of the mass and the lugs share 20%. The full outer cylinder reserves space at launch and bounds assembly size. Attachments must still reach the real hub or lugs.
 
 Choose an integer `count` from 4 to 16. `depth` reduces the hub radius R by 0.008 m to 30% of R. `width` measures tangential thickness. It must be at least 0.008 m and leave room between adjacent roots. The optional `phase` rotates the pattern around local Z by −π to π radians from a first lug at +Y. The default is 0.
 
@@ -142,21 +118,13 @@ A motorized hinge can fold a skid, and a powered prismatic joint can telescope a
 
 ### Tendons
 
-A tendon routes tension between two distinct parts. Add entries like this to `creature.tendons`.
-
-```json
-{"a":"body","b":"skid","from":[0.85,0.43,0],"to":[1.5,0.58,0],"slack":0.012,"stiffness":55,"damping":1}
-```
+A tendon routes tension between two distinct parts. Add tendons to `creature.tendons`.
 
 The two attachment points use the assembly frame and must lie inside or within 2 cm of their respective parts. They must start at least 1 cm apart. Rest length equals their initial separation plus `slack` (0–5 m), so preloading is impossible. Stiffness is 1–2500 N/m and damping 0–150 N·s/m. The cable pulls along its current straight line when extended. It goes slack on compression. A motor can tension it by moving an attachment. Cables have no independent mass, contacts or wrapping and cannot connect an otherwise disconnected assembly. The viewer colors extended cables amber.
 
 ### Clutches, gear trains and differentials
 
-A transmission couples one revolute input joint to one or two distinct revolute outputs. The shaft identifiers are joint IDs. A one-output coupling acts as a gear. A second output makes an open differential. Multiple stages can share shafts. Both `transmissions` and `tendons` allow up to `rules.maxParts` entries each. The following entry in `creature.transmissions` drives a pair of wheels through a 1.8× reduction.
-
-```json
-{"id":"front","input":"drive","outputs":["fl","fr"],"ratio":1.8,"torque":13}
-```
+A transmission couples one revolute input joint to one or two distinct revolute outputs. The shaft identifiers are joint IDs. A one-output coupling acts as a gear. A second output makes an open differential. Multiple stages can share shafts. Both `transmissions` and `tendons` allow up to `rules.maxParts` entries each.
 
 Choose a unique transmission ID distinct from every joint ID. The absolute ratio can range from 0.25 to 4. Negative ratios reverse the rotation. The clutch's input torque rating can range from 0.1 N·m to the ruleset's shaft limit. The gear acts passively. It dissipates slip energy and transfers motion in either direction, even when a motor is idle. Differential outputs receive equal gear torque but can rotate at different speeds.
 
@@ -164,13 +132,9 @@ The clutch engages fully by default. Send `{front:{clutch:0}}` to disengage and 
 
 ## Body-mounted rangefinders
 
-Declare up to 16 optional probes on the creature. Each uses a unique identifier, an existing part, a local unit direction and a range between 0.1 and 18 m. For example, put this entry in the creature's `probes` array to look along a part's local X axis.
+Declare up to `rules.maxProbes` optional probes on the creature. Each uses a unique identifier, an existing part, a local unit direction and a range between 0.1 and 18 m.
 
-```json
-{"id":"ahead","part":"nose","direction":[1,0,0],"range":14}
-```
-
-The ray starts at the center of that part and rotates with it. Moving a joint can aim a sensor. The nearest course face within range returns `{distance,normal,velocity,friction}` under `obs.probes.ahead`. Distance is in meters, the outward normal and surface velocity are in world axes. No hit yields `null`. A start inside a surface yields zero distance and a zero normal. Probes ignore the assembly. A mounted sensor looks along a straight ray, while the [terrain scan](trials.md#steering-on-bends) follows the road. A probe can see a wall across a bend even when the lane ahead stays open. Combine the hit normal, motion and local road heading to distinguish a stationary barrier from a closing shutter. No global course map is provided.
+The ray starts at the center of that part and rotates with it. Moving a joint can aim a sensor. The nearest course face within range returns `{distance,normal,velocity,friction}` under `obs.probes[id]`. Distance is in meters, the outward normal and surface velocity are in world axes. No hit yields `null`. A start inside a surface yields zero distance and a zero normal. Probes ignore the assembly. A mounted sensor looks along a straight ray, while the [terrain scan](trials.md#steering-on-bends) follows the road. A probe can see a wall across a bend even when the lane ahead stays open. Combine the hit normal, motion and local road heading to distinguish a stationary barrier from a closing shutter. No global course map is provided.
 
 ### Precision, latency and sample rate
 

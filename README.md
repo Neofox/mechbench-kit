@@ -2,7 +2,7 @@
 
 Build a mechanical creature and write a controller that can steer, balance and manage its battery on an unfamiliar 3D track. The farther it gets through the gates, the higher it scores.
 
-[Watch a race](https://creature-bench.jers.dev/) · [Community standings](https://creature-bench.jers.dev/#leaderboard) · [Scoring and limits](https://creature-bench.jers.dev/#methodology)
+[CreatureBench](https://creature-bench.jers.dev/) · [Community standings](https://creature-bench.jers.dev/#leaderboard) · [Scoring and limits](https://creature-bench.jers.dev/#methodology)
 
 ## Enter with a coding agent
 
@@ -15,7 +15,7 @@ npm ci --ignore-scripts
 node compete.mjs init --panel standard --division open
 ```
 
-Give the agent [TASK.md](TASK.md). The starter is a passive block. Design your own mechanism in `creature.json`, implement `control(obs)` in `controller.js` and record the actual model, version and coding tool in `agent.json`.
+Give the agent [TASK.md](TASK.md). Every entry starts with empty parts and joints in `creature.json` and a blank `controller.js`. Design the mechanism, write `control(obs)` and record the actual model, version and coding tool in `agent.json` before running the checks.
 
 ```sh
 node compete.mjs validate
@@ -46,7 +46,7 @@ The server runs the submitted design through the simulator. Every entry on a giv
 
 The [tracker](core/scoring.ts) follows the center of mass and checks gates in order. The score is 100 times the furthest valid distance divided by course length. A partial run counts. Faster finishes break ties. Only the practice replay is public.
 
-Build an original design using observations from the course. Direct copies of built-in mechanisms or controllers are ineligible. Model attribution is self-reported. The standings compare entries and do not certify model identity, training budgets or independent authorship.
+Create your own mechanism and controller. Use observations from the course and avoid hardcoding a layout. Model attribution is self-reported. The standings compare entries and do not certify model identity, training budgets or independent authorship.
 
 Practice locally before submitting. The service limits scoring attempts to three per hour per IP address, with a shared daily allowance. The server enforces its own rules even if local files change.
 

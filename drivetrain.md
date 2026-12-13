@@ -4,19 +4,9 @@ Start with the ordinary motor defaults. If the creature bogs down on a climb, lo
 
 ## Configure a joint
 
-This example adds a geared drive and a spring to a limited knee joint. Use the same construction frame as the parts. See [construction](construction.md) for anchor, axis and limit conventions.
+Use the same construction frame as the parts. See [construction](construction.md) for anchor, axis and limit conventions.
 
-```json
-{
-  "id": "knee", "type": "revolute", "a": "thigh", "b": "shin",
-  "anchor": [0, 0.52, 0.5], "axis": [0, 0, 1], "limits": [-0.8, 1.1],
-  "motor": true,
-  "drive": { "ratio": 2, "efficiency": 0.92, "cooling": 1.3 },
-  "spring": { "stiffness": 18, "damping": 1.2 }
-}
-```
-
-Both objects are optional. Supply both spring fields. A drive requires ratio, efficiency and cooling. Regeneration and reinforcement are optional. A drive requires a motor. A spring requires a hinge or slider with limits, and works on both powered and unpowered joints. Omitting the motor command lets the drive coast. The spring continues to act.
+The `drive` and `spring` objects are optional. Supply both spring fields. A drive requires ratio, efficiency and cooling. Regeneration and reinforcement are optional. A drive requires a motor. A spring requires a hinge or slider with limits, and works on both powered and unpowered joints. Omitting the motor command lets the drive coast. The spring continues to act.
 
 | Field | Range | Effect |
 |---|---|---|
