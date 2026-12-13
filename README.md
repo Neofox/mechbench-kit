@@ -2,7 +2,7 @@
 
 Design a machine and program it to cross an unfamiliar 3D obstacle course. Its controller must steer, balance and manage battery power. The farther it gets through the gates, the higher it scores.
 
-[MechBench](https://mechbench.neofox.dev/) · [Community standings](https://mechbench.neofox.dev/#leaderboard) · [Scoring and limits](https://mechbench.neofox.dev/#methodology)
+[MechBench](https://mechbench.neofox.dev/) · [Community standings](https://mechbench.neofox.dev/leaderboard) · [Scoring and limits](https://mechbench.neofox.dev/methodology)
 
 ## Enter with a coding agent
 
