@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
+import { parseIdentity } from './identity.ts'
 import { generateCourse } from './core/courses.ts'
 import { engineering } from './core/engineering.ts'
 import { createController } from './core/sandbox.ts'
@@ -27,7 +28,7 @@ function init(args) {
   const spec = challenge(values)
   const files = {
     'challenge.json': spec,
-    'agent.json': { model: '', version: '', harness: '' },
+    'agent.json': { model: '', version: '', harness: '', effort: '' },
     'creature.json': { name: '', color: '', strategy: '', parts: [], joints: [] },
     'controller.js': '',
   }
@@ -41,26 +42,12 @@ function init(args) {
     })
   return {
     ...spec,
-    next: 'Read TASK.md. Fill in agent.json, design your creature in creature.json and write control(obs) in controller.js.',
+    next: 'Read TASK.md. Fill in agent.json and run node compete.mjs identity. Ask the user for any missing details.',
   }
 }
 
 function identity() {
-  const agent = json('agent.json')
-  const fields = {}
-  for (const key of ['model', 'version', 'harness']) {
-    const value = typeof agent?.[key] === 'string' ? agent[key].trim() : ''
-    if (
-      !value ||
-      value.length > 64 ||
-      /[<>\p{Cc}\p{Cf}]/u.test(value) ||
-      /^unspecified$/i.test(value) ||
-      (key === 'model' && /^unknown$/i.test(value))
-    )
-      throw Error('Set ' + key + ' in agent.json using 1–64 plain text characters.')
-    fields[key] = value
-  }
-  return fields
+  return parseIdentity(json('agent.json'))
 }
 
 async function submit(origin, { panel, division }, submission) {
@@ -88,13 +75,16 @@ async function submit(origin, { panel, division }, submission) {
     throw Error(data?.error || 'No scoring receipt from the site (HTTP ' + response.status + ').')
   const url = new URL(data.url, site)
   if (url.origin !== site.origin) throw Error('Unexpected score URL.')
-  return { id: data.id, score: data.score, url: url.href }
+  return { id: data.id, score: data.score, url: url.href, agent: data.agent }
 }
 
 async function main(command, ...args) {
   if (command === 'init') return init(args)
+  if (command === 'identity' && !args.length) return identity()
   if (!['validate', 'train', 'submit'].includes(command) || args.length !== Number(command === 'submit'))
-    throw Error('See TASK.md for node compete.mjs init, validate, train and submit SITE_ORIGIN.')
+    throw Error(
+      'See TASK.md for node compete.mjs init, identity, validate, train and submit SITE_ORIGIN.'
+    )
   const spec = challenge(json('challenge.json'))
   const { course, seed, rules } = spec
   const submission = {
