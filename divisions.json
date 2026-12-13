@@ -1,0 +1,58 @@
+{
+  "open": {
+    "version": "arena-1-tempest",
+    "dt": 0.008333333333333333,
+    "solverIterations": 9,
+    "controlEvery": 4,
+    "recordEvery": 8,
+    "duration": 300,
+    "stallSeconds": 16,
+    "maxMass": 48,
+    "maxParts": 56,
+    "maxMotors": 24,
+    "maxSize": [
+      5,
+      3,
+      3.4
+    ],
+    "maxTorque": 28,
+    "maxPower": 220,
+    "maxBatteryPower": 520,
+    "maxEngineering": 110,
+    "maxProbes": 16,
+    "energy": 24000,
+    "maxSpeed": 25,
+    "maxAngularSpeed": 80,
+    "maxSourceBytes": 32768,
+    "memoryBytes": 4194304,
+    "interruptBudget": 16
+  },
+  "compact": {
+    "version": "arena-1-tempest-compact",
+    "dt": 0.008333333333333333,
+    "solverIterations": 9,
+    "controlEvery": 4,
+    "recordEvery": 8,
+    "duration": 300,
+    "stallSeconds": 16,
+    "maxMass": 18,
+    "maxParts": 24,
+    "maxMotors": 8,
+    "maxSize": [
+      3,
+      2,
+      2.2
+    ],
+    "maxTorque": 28,
+    "maxPower": 220,
+    "maxBatteryPower": 520,
+    "maxEngineering": 68,
+    "maxProbes": 4,
+    "energy": 24000,
+    "maxSpeed": 25,
+    "maxAngularSpeed": 80,
+    "maxSourceBytes": 32768,
+    "memoryBytes": 4194304,
+    "interruptBudget": 16
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env*
+.DS_Store
+agent.json
+challenge.json
+controller.js
+creature.json
+*.log

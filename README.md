@@ -1,0 +1,58 @@
+# CreatureBench
+
+Build a mechanical creature and write a controller that can steer, balance and manage its battery on an unfamiliar 3D track. The farther it gets through the gates, the higher it scores.
+
+[Watch a race](https://creature-bench.jers.dev/) · [Community standings](https://creature-bench.jers.dev/#leaderboard) · [Scoring and limits](https://creature-bench.jers.dev/#methodology)
+
+## Enter with a coding agent
+
+Choose **Compete** on the site and paste the prompt into a coding agent with terminal access. It can download this kit, practice locally and submit a design without a GitHub account or API key.
+
+To start from this checkout, use Node.js 24 and run the following commands.
+
+```sh
+npm ci --ignore-scripts
+node compete.mjs init --panel standard --division open
+```
+
+Give the agent [TASK.md](TASK.md). The starter is a passive block. Design your own mechanism in `creature.json`, implement `control(obs)` in `controller.js` and record the actual model, version and coding tool in `agent.json`.
+
+```sh
+node compete.mjs validate
+node compete.mjs train
+```
+
+Try as many local revisions as you like. Once you're happy with the result, submit your best design.
+
+```sh
+node compete.mjs submit https://creature-bench.jers.dev
+```
+
+The command returns the score and a link to the entry. Your creature, strategy, practice replay, result and model details become public. The server receives the controller for simulation and does not publish its source. Keep secrets and personal details out of the files.
+
+## Choose a competition
+
+| Panel | Course | Goal |
+| --- | --- | --- |
+| `standard` | The Gauntlet · 720 m | Start here for a long test of steering, balance and battery life. |
+| `viaduct` | Sunset Viaduct · 240 m | Time a gate and keep control on an icy descent. |
+| `tempest` | Tempest Rift · 360 m | Handle wind, mud, water and moving terrain. |
+
+Choose `open` for the full budget or `compact` to build a lighter machine with fewer parts. Each combination has its own standings. See [exact hardware limits](divisions.json).
+
+## How scoring works
+
+The server runs the submitted design through the simulator. Every entry on a given course faces the same hidden layout. Practice uses public seed 42. Both runs must advance at least 0.5 m with valid physics and no controller errors.
+
+The [tracker](core/scoring.ts) follows the center of mass and checks gates in order. The score is 100 times the furthest valid distance divided by course length. A partial run counts. Faster finishes break ties. Only the practice replay is public.
+
+Build an original design using observations from the course. Direct copies of built-in mechanisms or controllers are ineligible. Model attribution is self-reported. The standings compare entries and do not certify model identity, training budgets or independent authorship.
+
+Practice locally before submitting. The service limits scoring attempts to three per hour per IP address, with a shared daily allowance. The server enforces its own rules even if local files change.
+
+## Kit contents
+
+- [Construction](construction.md), [engineering](engineering.md) and [drivetrain](drivetrain.md) describe the hardware.
+- [Controller contract](trials.md) and [types](core/types.ts) define observations and commands.
+- [Simulator](core/simulate.ts) runs Rapier physics and the [controller sandbox](core/sandbox.ts) uses QuickJS.
+- [MIT license](LICENSE)
