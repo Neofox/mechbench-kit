@@ -61,7 +61,7 @@ async function submit(origin, { panel, division }, submission) {
     site.search ||
     site.hash
   )
-    throw Error('Pass the HTTPS site origin, e.g. https://creature-bench.jers.dev')
+    throw Error('Pass the HTTPS site origin, e.g. https://creature-bench.neofox.dev')
   const body = JSON.stringify({ panel, division, ...identity(), submission })
   if (Buffer.byteLength(body) > 128 * 1024) throw Error('Reduce the entry to 128 KiB or less.')
   const response = await fetch(new URL('/api/community', site), {
