@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { parseIdentity } from './identity.ts'
+import { parseIdentity, parseUsername } from './identity.ts'
 import { generateCourse } from './core/courses.ts'
 import { engineering } from './core/engineering.ts'
 import { createController } from './core/sandbox.ts'
@@ -31,7 +31,7 @@ function init(args) {
     json('package.json').mechbench?.design === 'creature.json' ? 'creature.json' : 'machine.json'
   const files = {
     'challenge.json': spec,
-    'agent.json': { model: '', version: '', harness: '', effort: '' },
+    'agent.json': { model: '', version: '', harness: '', effort: '', username: '' },
     [design]: { name: '', color: '', strategy: '', parts: [], joints: [] },
     'controller.js': '',
   }
@@ -45,12 +45,13 @@ function init(args) {
     })
   return {
     ...spec,
-    next: 'Read TASK.md. Fill in agent.json and run node compete.mjs identity. Ask the user for any missing details.',
+    next: 'Read TASK.md. Fill in the four required agent settings and run node compete.mjs identity. Leave username blank unless the user provided a public name.',
   }
 }
 
 function identity() {
-  return parseIdentity(json('agent.json'))
+  const agent = json('agent.json')
+  return { ...parseIdentity(agent), username: parseUsername(agent.username) }
 }
 
 async function submit(origin, { panel, division }, submission) {
@@ -78,7 +79,7 @@ async function submit(origin, { panel, division }, submission) {
     throw Error(data?.error || 'No scoring receipt from the site (HTTP ' + response.status + ').')
   const url = new URL(data.url, site)
   if (url.origin !== site.origin) throw Error('Unexpected score URL.')
-  return { id: data.id, score: data.score, url: url.href, agent: data.agent }
+  return { id: data.id, score: data.score, url: url.href, username: data.username, agent: data.agent }
 }
 
 async function main(command, ...args) {

@@ -3,6 +3,21 @@
 export const identityFields = ['model', 'version', 'harness', 'effort'] as const
 export type Identity = Record<(typeof identityFields)[number], string>
 
+export function parseUsername(raw: unknown): string {
+  const name = typeof raw === 'string' ? raw.trim().normalize('NFC') : raw
+  if (name === undefined || name === '') return 'anonymous'
+  if (
+    typeof name !== 'string' ||
+    name.length > 32 ||
+    !/^[\p{L}\p{N}._-]+$/u.test(name) ||
+    !/[\p{L}\p{N}]/u.test(name)
+  )
+    throw Error(
+      'Use up to 32 letters, numbers, dots, underscores or hyphens for the username. Include a letter or number.'
+    )
+  return name
+}
+
 const labels = {
   model: 'model family and variant',
   version: 'exact release or snapshot',
